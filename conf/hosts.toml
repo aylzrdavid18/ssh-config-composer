@@ -1,0 +1,21 @@
+# Ordered fragments. The build reads this file and emits one OpenSSH config.
+order = ['base', 'work', 'lab']
+
+[fragments.base]
+Host = '*'
+ServerAliveInterval = 30
+ServerAliveCountMax = 3
+Compression = 'yes'
+
+[fragments.work]
+Host = 'git-work'
+HostName = 'git.internal'
+User = 'deploy'
+IdentityFile = '~/.ssh/id_work'
+IdentitiesOnly = 'yes'
+
+[fragments.lab]
+Host = 'lab-*'
+User = 'root'
+ProxyJump = 'bastion'
+ForwardAgent = 'no'
