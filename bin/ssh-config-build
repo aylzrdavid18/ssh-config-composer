@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# shellcheck shell=bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/merge.sh
+source "$SCRIPT_DIR/../lib/merge.sh"
+
+usage() {
+  cat <<'EOF'
+Usage: ssh-config-build [options]
+
+Compose an OpenSSH config from ordered TOML fragments.
+
+Options:
+  -c, --config PATH   TOML source file (default: conf/hosts.toml)
+  -o, --output PATH   write composed config to PATH (default: stdout)
+      --check         validate only; no output
+      --json          print fragment inventory as JSON
+  -h, --help          show this help
+EOF
+}
+
+CONFIG="conf/hosts.toml"
+OUTPUT=""
+CHECK=0
+JSON=0
+
+while (($#)); do
+  case "$1" in
+    -c|--config)
+      [[ $# -ge 2 ]] || die "missing value for $1"
+      CONFIG="$2"
+      shift 2
+      ;;
+    -o|--output)
+      [[ $# -ge 2 ]] || die "missing value for $1"
+      OUTPUT="$2"
+      shift 2
+      ;;
+    --check) CHECK=1; shift ;;
+    --json) JSON=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "unknown option: $1" ;;
+  esac
+done
+
+load_config "$CONFIG"
+if (( JSON )); then
+  render_json
+  exit 0
+fi
+if (( CHECK )); then
+  validate_config
+  printf 'ok: %s\n' "$CONFIG"
+  exit 0
+fi
+if [[ -n "$OUTPUT" ]]; then
+  render_config > "$OUTPUT"
+else
+  render_config
+fi
