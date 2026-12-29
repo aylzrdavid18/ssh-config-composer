@@ -36,6 +36,7 @@ grep -q '^ok: ' "$TMP/check.txt" || fail "missing check output"
 "$BIN" --config "$ROOT/conf/hosts.toml" --json > "$TMP/inventory.json"
 grep -Fq '"order":["base","work","lab"]' "$TMP/inventory.json" || fail "json order"
 grep -Fq '"fragments":{' "$TMP/inventory.json" || fail "json fragments"
+grep -Fq '"fragments":{"base":[' "$TMP/inventory.json" || fail "json base key"
 
 "$BIN" --config "$ROOT/conf/hosts.toml" --output "$TMP/a"
 "$BIN" --config "$ROOT/conf/hosts.toml" --output "$TMP/b"
