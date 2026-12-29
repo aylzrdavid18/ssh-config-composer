@@ -41,6 +41,7 @@ User = 'deploy'
 - Inline `#` starts a comment, so avoid literal hashes in values.
 - Include directives are represented by fragment order, not emitted `Include`
   lines; the generated file is intended to stand alone.
+- `--check` prints an ok line to stdout and exits non-zero on parse errors.
 - JSON output follows `schema/hosts.schema.json` for inventory tooling.
 
 ## Tests
